@@ -1,20 +1,23 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import prisma from "@/lib/prisma";
 import signUpApiSchema from "@/lib/schemas/signUpApiSchema";
 import z from "zod";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
     const validatedData = signUpApiSchema.safeParse(body);
 
     if (!validatedData.success)
-      return NextResponse.json({
-        success: false,
-        error: z.flattenError(validatedData.error),
-      });
+      return NextResponse.json(
+        {
+          success: false,
+          errors: z.flattenError(validatedData.error),
+        },
+        { status: 400 }
+      );
 
     const { email, username, password } = validatedData.data;
     const existingUser = await prisma.user.findFirst({
