@@ -1,9 +1,9 @@
 import { AppSidebar } from "@/components/(private)/app-sidebar";
 import AuthSessionProvider from "@/components/(private)/AuthSessionProvider";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { authOptions } from "@/lib/auth";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]/route";
 
 export const metadata: Metadata = {
   title: "Create Next App",

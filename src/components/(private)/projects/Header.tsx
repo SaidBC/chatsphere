@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useParams } from "next/navigation";
 import ProjectBreadcrumbItem from "./ProjectBreadcrumbItem";
+import Link from "next/link";
 
 export default function Header() {
   const { ["id"]: id } = useParams();
@@ -26,7 +27,9 @@ export default function Header() {
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
               {id && (
-                <BreadcrumbLink href="/projects">My Workspace</BreadcrumbLink>
+                <BreadcrumbLink asChild>
+                  <Link href="/projects">My Workspace</Link>
+                </BreadcrumbLink>
               )}
               {!id && <BreadcrumbPage>My Workspace</BreadcrumbPage>}
             </BreadcrumbItem>

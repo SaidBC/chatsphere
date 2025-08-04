@@ -1,7 +1,7 @@
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ProjectCard from "@/components/(private)/projects/ProjectCard";
 import { Button } from "@/components/ui/button";
 import apiAxios from "@/lib/apiAxios";
+import { authOptions } from "@/lib/auth";
 import { GetProjectsResponse } from "@/types";
 import { PlusIcon } from "lucide-react";
 import { getServerSession } from "next-auth";
