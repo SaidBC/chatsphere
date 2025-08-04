@@ -7,6 +7,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import ServerSwitcher from "./ServerSwitcher";
 import { Button } from "@/components/ui/button";
+import z from "zod";
+import apiAxios from "@/lib/apiAxios";
+import { CreateProjectResponse, FieldsErrorResponse } from "@/types";
+import { AxiosError, isAxiosError } from "axios";
 
 const servers = [
   {
@@ -24,8 +28,26 @@ export default function CreateProjectForm() {
   } = useForm({
     resolver: zodResolver(createProjectSchema),
   });
+  const onSubmit = async function (data: z.output<typeof createProjectSchema>) {
+    try {
+      const response = await apiAxios.post<CreateProjectResponse>(
+        "/projects",
+        data,
+        {
+          withCredentials: true,
+        }
+      );
+      if (!response.data.success)
+        setError("root", { message: response.data.errors.root });
+    } catch (error) {
+      if (isAxiosError<FieldsErrorResponse>(error)) {
+        if (error.response)
+          setError("root", { message: error.response.data.errors.root });
+      }
+    }
+  };
   return (
-    <form>
+    <form onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-6">
         <div className="grid gap-2">
           <Label htmlFor="workspace">Workspace</Label>

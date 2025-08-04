@@ -20,7 +20,6 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (path.startsWith("/api/projects")) {
-    console.log("Hello");
   }
   return NextResponse.next();
 }

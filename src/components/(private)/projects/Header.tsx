@@ -1,3 +1,4 @@
+"use client";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,8 +9,11 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useParams } from "next/navigation";
+import ProjectBreadcrumbItem from "./ProjectBreadcrumbItem";
 
 export default function Header() {
+  const { ["id"]: id } = useParams();
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <div className="flex items-center gap-2 px-4">
@@ -21,17 +25,17 @@ export default function Header() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
-              {false && (
+              {id && (
                 <BreadcrumbLink href="/projects">My Workspace</BreadcrumbLink>
               )}
-              {!false && <BreadcrumbPage>My Workspace</BreadcrumbPage>}
+              {!id && <BreadcrumbPage>My Workspace</BreadcrumbPage>}
             </BreadcrumbItem>
-            {false && (
+            {id && (
               <>
                 <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>paths</BreadcrumbPage>
-                </BreadcrumbItem>
+                <ProjectBreadcrumbItem
+                  id={typeof id === "string" ? id : id[1]}
+                />
               </>
             )}
           </BreadcrumbList>

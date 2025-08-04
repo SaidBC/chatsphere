@@ -1,3 +1,5 @@
+import { Prisma, Project } from "@prisma/client";
+
 interface ResponseSuccess<T> {
   success: true;
   data: T;
@@ -12,4 +14,21 @@ interface IErrors {
   [k: string]: string;
 }
 
-export type AuthResponse = ResponseSuccess<null> | ResponseFailure<IErrors>;
+export type FieldsErrorResponse = ResponseFailure<IErrors>;
+
+type Merge<T, U> = Omit<T, keyof U> & U;
+export type AuthResponse = ResponseSuccess<null> | FieldsErrorResponse;
+
+export type CreateProjectResponse =
+  | ResponseSuccess<Project>
+  | FieldsErrorResponse;
+
+export type GetProjectsResponse =
+  | ResponseSuccess<Merge<Project, { createdAt: string }>[]>
+  | FieldsErrorResponse;
+
+export type GetProjectResponse =
+  | ResponseSuccess<Merge<Project, { createdAt: string }>>
+  | FieldsErrorResponse;
+
+export type ProjectWhere = Prisma.ProjectWhereInput;

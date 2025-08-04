@@ -1,6 +1,7 @@
 import { getToken, JWT } from "next-auth/jwt";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import serverEnv from "./serverEnv";
+import fieldErrorResponse from "./fieldErrorResponse";
 
 interface SuccessState {
   isSuccess: true;
@@ -9,13 +10,7 @@ interface SuccessState {
 
 interface FailureState {
   isSuccess: false;
-  response: [
-    {
-      success: false;
-      error: { root: "Unauthenticated user please login first" };
-    },
-    { status: 401 }
-  ];
+  response: ReturnType<typeof fieldErrorResponse>;
 }
 
 export default async function isAuthenticated(
@@ -25,13 +20,11 @@ export default async function isAuthenticated(
   if (!token) {
     return {
       isSuccess: false,
-      response: [
-        {
-          success: false,
-          error: { root: "Unauthenticated user please login first" },
-        },
-        { status: 401 },
-      ],
+      response: fieldErrorResponse(
+        "root",
+        "Unauthenticated user please login first",
+        401
+      ),
     };
   }
   return {

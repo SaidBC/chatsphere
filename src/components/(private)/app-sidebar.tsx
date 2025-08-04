@@ -22,6 +22,10 @@ import DynamicSidebarLogo from "./DynamicSidebarLogo";
 import ProjectSwitcher from "./ProjectSwitcher";
 import GlobalSidebarNav from "./GlobalSidebarNav";
 import { useSession } from "next-auth/react";
+import useSWR from "swr";
+import { axiosFetcher } from "@/lib/apiAxios";
+import { GetProjectsResponse } from "@/types";
+import { Skeleton } from "../ui/skeleton";
 
 // This is sample data.
 const data = {
@@ -64,6 +68,17 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const session = useSession();
+  const {
+    data: projects,
+    isLoading,
+    error,
+  } = useSWR<GetProjectsResponse>(
+    "/projects?ownerId=" + session.data?.user.id,
+    axiosFetcher
+  );
+
+  if (!isLoading && !projects?.success) return <>Something went wrong</>;
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -79,7 +94,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         />
       </SidebarHeader>
       <SidebarContent className="px-2">
-        <ProjectSwitcher projects={data.projects} />
+        {isLoading && <Skeleton className="w-full h-12" />}
+        {!isLoading && projects && projects.success && (
+          <ProjectSwitcher projects={projects.data} />
+        )}
         <Separator
           orientation="horizontal"
           className=" data-[orientation=horizontal]:h-0.25"

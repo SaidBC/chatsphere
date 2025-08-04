@@ -30,7 +30,6 @@ export const authOptions: NextAuthOptions = {
           const user = await prisma.user.findUnique({
             where: { email: credentials.email },
           });
-
           if (!user || !user.password) {
             return null;
           }
@@ -54,7 +53,7 @@ export const authOptions: NextAuthOptions = {
             role: user.role || "user", // Ensure role is never null
             bio: user.bio,
             accessToken: "", // Adding this to satisfy NextAuth User type
-            emailVerified: user.emailVerified || null,
+            emailVerified: user.emailVerified?.toString() || null,
           } as any; // Type assertion to bypass NextAuth User type checking
         } catch (error) {
           console.error("Authentication error:", error);
@@ -81,18 +80,21 @@ export const authOptions: NextAuthOptions = {
         token.username = user.username;
         token.role = user.role;
         token.bio = user.bio;
-        token.emailVerified = user.emailVerified;
+        token.emailVerified = null;
       }
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.id;
-        session.user.username = token.username;
-        session.user.role = token.role;
-        session.user.bio = token.bio;
-        session.user.emailVerified = token.emailVerified;
-      }
+      session.user = {
+        name: token.name ?? null,
+        email: token.email ?? null,
+        image: token.picture ?? null, // note: token.picture not token.image
+        id: token.id as string,
+        username: token.username as string,
+        role: token.role as string,
+        bio: token.bio ?? null,
+        emailVerified: token.emailVerified ?? null,
+      };
       return session;
     },
   },
