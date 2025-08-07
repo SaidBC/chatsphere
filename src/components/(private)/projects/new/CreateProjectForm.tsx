@@ -11,6 +11,8 @@ import z from "zod";
 import apiAxios from "@/lib/apiAxios";
 import { CreateProjectResponse, FieldsErrorResponse } from "@/types";
 import { AxiosError, isAxiosError } from "axios";
+import { createProjectAction } from "@/lib/actions";
+import SuccessText from "@/components/SuccessText";
 
 const servers = [
   {
@@ -23,27 +25,17 @@ export default function CreateProjectForm() {
   const {
     handleSubmit,
     register,
-    formState: { errors, isLoading },
+    formState: { errors, isLoading, isSubmitSuccessful },
     setError,
   } = useForm({
     resolver: zodResolver(createProjectSchema),
   });
   const onSubmit = async function (data: z.output<typeof createProjectSchema>) {
     try {
-      const response = await apiAxios.post<CreateProjectResponse>(
-        "/projects",
-        data,
-        {
-          withCredentials: true,
-        }
-      );
-      if (!response.data.success)
-        setError("root", { message: response.data.errors.root });
+      const { success, field, message } = await createProjectAction(data);
+      if (!success) return setError(field, { message: message });
     } catch (error) {
-      if (isAxiosError<FieldsErrorResponse>(error)) {
-        if (error.response)
-          setError("root", { message: error.response.data.errors.root });
-      }
+      setError("root", { message: "Unexpected error occurs" });
     }
   };
   return (
@@ -74,6 +66,18 @@ export default function CreateProjectForm() {
         <Button disabled={isLoading} type="submit" className="self-end ">
           Create Project
         </Button>
+        {errors.root && (
+          <ErrorText
+            message={errors.root.message || "Unexpected error occurs"}
+          />
+        )}
+
+        {isSubmitSuccessful && (
+          <SuccessText
+            className="font-bold"
+            message="Project created successfully"
+          />
+        )}
       </div>
     </form>
   );

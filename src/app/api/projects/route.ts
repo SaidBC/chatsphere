@@ -24,7 +24,6 @@ export async function GET(req: NextRequest) {
         401
       );
     const projects = await prisma.project.findMany({ where });
-    console.log(where);
     return NextResponse.json({ success: true, data: projects });
   } catch (error) {
     return fieldErrorResponse("root", "Internal server error", 500);

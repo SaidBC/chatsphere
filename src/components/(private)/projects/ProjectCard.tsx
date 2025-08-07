@@ -32,7 +32,7 @@ export default function ProjectCard({
         </CardContent>
         <CardFooter className="gap-4 justify-between">
           <div>
-            <span className="text-green-500">Active</span>
+            <span className="text-green-500 text-sm font-bold">Active</span>
           </div>
           <p className="text-xs">
             Created at : {new Date(createdAt).toLocaleDateString()}
