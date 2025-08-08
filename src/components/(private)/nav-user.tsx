@@ -25,6 +25,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Button } from "../ui/button";
+import AccountDialog from "./AccountDialog";
 
 export function NavUser({
   user,
@@ -84,14 +86,14 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheck />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCard />
-                Billing
-              </DropdownMenuItem>
+              <AccountDialog>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()} asChild>
+                  <Button variant="ghost" className="w-full justify-start">
+                    <BadgeCheck />
+                    Account
+                  </Button>
+                </DropdownMenuItem>
+              </AccountDialog>
               <DropdownMenuItem>
                 <Bell />
                 Notifications
