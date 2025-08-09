@@ -1,6 +1,8 @@
 import { AppSidebar } from "@/components/(private)/app-sidebar";
 import AuthSessionProvider from "@/components/(private)/AuthSessionProvider";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import Header from "@/components/(private)/projects/Header";
+import EmailVerificationAlert from "@/components/EmailVerificationAlert";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { authOptions } from "@/lib/auth";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
@@ -20,7 +22,11 @@ export default async function RootLayout({
     <AuthSessionProvider session={session}>
       <SidebarProvider>
         <AppSidebar />
-        {children}
+        <SidebarInset>
+          {!session?.user.emailVerified && <EmailVerificationAlert />}
+          <Header />
+          {children}
+        </SidebarInset>
       </SidebarProvider>
     </AuthSessionProvider>
   );
