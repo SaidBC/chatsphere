@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import {
+  ActivityIcon,
   BookOpenTextIcon,
   GalleryVerticalEnd,
   HelpCircleIcon,
+  KeyRoundIcon,
   Settings2Icon,
 } from "lucide-react";
 
@@ -26,6 +28,7 @@ import useSWR from "swr";
 import { axiosFetcher } from "@/lib/apiAxios";
 import { GetProjectsResponse } from "@/types";
 import { Skeleton } from "../ui/skeleton";
+import { useParams, usePathname } from "next/navigation";
 
 // This is sample data.
 const data = {
@@ -64,9 +67,27 @@ const data = {
       to: "/settings",
     },
   ],
+  projectNavItems: [
+    {
+      name: "Overview",
+      icon: ActivityIcon,
+      to: "/usage",
+    },
+    {
+      name: "Tokens",
+      icon: KeyRoundIcon,
+      to: "/tokens",
+    },
+    {
+      name: "Project's settings",
+      icon: Settings2Icon,
+      to: "/settings",
+    },
+  ],
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const id = useParams().id as string | undefined;
   const session = useSession();
   const {
     data: projects,
@@ -96,12 +117,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent className="px-2">
         {isLoading && <Skeleton className="w-full h-12" />}
         {!isLoading && projects && projects.success && (
-          <ProjectSwitcher projects={projects.data} />
+          <ProjectSwitcher selectedProjectId={id} projects={projects.data} />
         )}
         <Separator
           orientation="horizontal"
           className=" data-[orientation=horizontal]:h-0.25"
         />
+        {id && (
+          <GlobalSidebarNav
+            items={data.projectNavItems.map((item) => ({
+              ...item,
+              to: id + item.to,
+            }))}
+          />
+        )}
       </SidebarContent>
       <SidebarFooter>
         <GlobalSidebarNav items={data.globalNavItems} />
