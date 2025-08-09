@@ -16,7 +16,7 @@ interface IErrors {
 
 export type FieldsErrorResponse = ResponseFailure<IErrors>;
 
-type Merge<T, U> = Omit<T, keyof U> & U;
+export type Merge<T, U> = Omit<T, keyof U> & U;
 export type AuthResponse = ResponseSuccess<null> | FieldsErrorResponse;
 
 export type CreateProjectResponse =
