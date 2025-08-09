@@ -71,7 +71,7 @@ const data = {
     {
       name: "Overview",
       icon: ActivityIcon,
-      to: "/usage",
+      to: "",
     },
     {
       name: "Tokens",
@@ -127,7 +127,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <GlobalSidebarNav
             items={data.projectNavItems.map((item) => ({
               ...item,
-              to: id + item.to,
+              to: "/projects/" + id + item.to,
             }))}
           />
         )}
