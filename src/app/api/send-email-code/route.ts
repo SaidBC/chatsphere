@@ -1,7 +1,11 @@
 import prisma from "@/lib/prisma";
-import emailSchema from "@/lib/schemas/emailSchema";
+import sendEmailCodeReasonSchema from "@/lib/schemas/sendEmailCodeReasonSchema";
+import fieldErrorResponse from "@/utils/fieldErrorResponse";
+import isAuthenticated from "@/utils/isAuthenticated";
+import validateData from "@/utils/validateDate";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import z from "zod";
 
 function generateCode() {
   return Math.floor(100000 + Math.random() * 900000); // 6-digit code
@@ -10,28 +14,31 @@ function generateCode() {
 const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
 
 export async function POST(req: NextRequest, res: NextResponse) {
-  const body = await req.json();
-  const validatedData = emailSchema.safeParse(body.email);
-  if (!validatedData.success) {
-    return NextResponse.json(
-      {
-        message: validatedData.error.flatten().fieldErrors,
-      },
-      { status: 401 }
-    );
+  const auth = await isAuthenticated(req);
+  if (!auth.isSuccess) return auth.response;
+  const validatedData = await validateData(
+    req,
+    z.object({ reason: sendEmailCodeReasonSchema })
+  );
+  if (!validatedData.isSuccess) return validatedData.response;
+  const { data } = validatedData;
+  const user = auth.data;
+  if (!user.email) {
+    return fieldErrorResponse("root", "User does not have an email", 400);
   }
-  const email = validatedData.data;
+  if (Boolean(user.emailVerified)) {
+    return fieldErrorResponse("root", "User email is already verified", 400);
+  }
   const code = generateCode();
   await prisma.verificationCode.create({
     data: {
       code,
       codeExpires: new Date(Date.now() + TEN_DAYS_MS),
-      email,
-      reason: "EMAIL_VERIFICATION",
+      email: user.email,
+      reason: data.reason,
     },
   });
 
-  // Send email
   const transporter = nodemailer.createTransport({
     service: "Gmail",
     auth: {
@@ -42,10 +49,10 @@ export async function POST(req: NextRequest, res: NextResponse) {
 
   await transporter.sendMail({
     from: '"chatsphere" <noreply@chatsphere.com>',
-    to: email,
+    to: user.email,
     subject: "Your verification code",
     text: `Your verification code is: ${code}`,
   });
 
-  return NextResponse.json({ message: "Verification code sent" });
+  return NextResponse.json({ success: true, data: "Verification code sent" });
 }
