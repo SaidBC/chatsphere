@@ -10,9 +10,11 @@ export async function POST(req: NextRequest, res: NextResponse) {
   if (!auth.isSuccess) return auth.response;
   const validatedData = await validateData(req, emailVerifySchema);
   if (!validatedData.isSuccess) return validatedData.response;
-  const { email, code } = validatedData.data;
-
-  const user = await prisma.user.findUnique({
+  const { code } = validatedData.data;
+  const email = auth.data.email;
+  if (!email)
+    return fieldErrorResponse("root", "Email not found in the cookie", 401);
+  const user = await prisma.user.findFirst({
     where: {
       email,
     },
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest, res: NextResponse) {
       createdAt: "desc",
     },
   });
-  if (latestCode?.code !== code) {
+  if (latestCode?.code !== Number(code)) {
     return fieldErrorResponse(
       "root",
       "Invalid or expired verification code",

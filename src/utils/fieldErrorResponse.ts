@@ -8,7 +8,7 @@ const fieldErrorResponse = function (
   return NextResponse.json(
     {
       success: false,
-      errors: { [field]: message },
+      errors: { [field]: { message } },
     },
     { status: status }
   );

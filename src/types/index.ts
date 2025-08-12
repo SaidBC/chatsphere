@@ -32,3 +32,11 @@ export type GetProjectResponse =
   | FieldsErrorResponse;
 
 export type ProjectWhere = Prisma.ProjectWhereInput;
+
+export type SendEmailCodeResponse =
+  | ResponseSuccess<string>
+  | FieldsErrorResponse;
+
+export type VerifyEmailCodeResponse =
+  | ResponseSuccess<string>
+  | FieldsErrorResponse;
