@@ -32,11 +32,6 @@ import { useParams, usePathname } from "next/navigation";
 
 // This is sample data.
 const data = {
-  user: {
-    username: "shadcn",
-    email: "m@example.com",
-    avatar: "/next.svg",
-  },
   workspaces: [
     {
       name: "My workspace",
@@ -60,11 +55,6 @@ const data = {
       name: "Help",
       icon: HelpCircleIcon,
       to: "/help",
-    },
-    {
-      name: "Settings",
-      icon: Settings2Icon,
-      to: "/settings",
     },
   ],
   projectNavItems: [
@@ -97,8 +87,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     "/projects?ownerId=" + session.data?.user.id,
     axiosFetcher
   );
-
+  if (session.status === "unauthenticated" || !session.data)
+    return <>You must be logged in to see this page</>;
   if (!isLoading && !projects?.success) return <>Something went wrong</>;
+  const user = session.data.user;
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -134,7 +126,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarFooter>
         <GlobalSidebarNav items={data.globalNavItems} />
-        <NavUser user={data.user} />
+        <NavUser
+          user={{
+            email: user.email || "*@**.**",
+            username: user.username,
+            avatar: "/next.svg",
+          }}
+        />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
