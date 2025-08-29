@@ -5,7 +5,7 @@ import isAuthenticated from "@/utils/isAuthenticated";
 import validateData from "@/utils/validateDate";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: NextRequest, res: NextResponse) {
+export async function POST(req: NextRequest) {
   const auth = await isAuthenticated(req);
   if (!auth.isSuccess) return auth.response;
   const validatedData = await validateData(req, emailVerifySchema);

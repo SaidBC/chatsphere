@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z, ZodRawShape, ZodObject } from "zod";
+import { z, ZodRawShape, ZodObject, flattenError } from "zod";
 
 interface SuccessState<T> {
   isSuccess: true;
@@ -8,9 +8,11 @@ interface SuccessState<T> {
 
 interface FailureState {
   isSuccess: false;
-  response: NextResponse;
+  response: NextResponse<{
+    success: false;
+    errors: ReturnType<typeof flattenError>;
+  }>;
 }
-
 type TValidateData = <T extends ZodRawShape>(
   req: NextRequest,
   schema: ZodObject<T>

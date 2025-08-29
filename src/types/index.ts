@@ -10,7 +10,7 @@ interface ResponseFailure<T> {
   errors: T;
 }
 
-interface IErrors {
+export interface IErrors {
   [k: string]: string;
 }
 

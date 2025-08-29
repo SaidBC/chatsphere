@@ -13,7 +13,7 @@ function generateCode() {
 
 const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
 
-export async function POST(req: NextRequest, res: NextResponse) {
+export async function POST(req: NextRequest): Promise<NextResponse> {
   const auth = await isAuthenticated(req);
   if (!auth.isSuccess) return auth.response;
   const validatedData = await validateData(
