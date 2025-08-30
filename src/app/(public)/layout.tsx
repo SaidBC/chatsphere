@@ -19,7 +19,7 @@ export default async function RootLayout({
 
   return (
     <div>
-      {!session?.user.emailVerified && <EmailVerificationAlert />}
+      {session && !session.user.emailVerified && <EmailVerificationAlert />}
       <Header />
       <main className="grid grid-cols-12 py-20">{children}</main>
       <Footer />
