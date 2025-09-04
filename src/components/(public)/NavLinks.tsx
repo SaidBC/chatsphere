@@ -9,6 +9,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { Avatar } from "@radix-ui/react-avatar";
 import { AvatarFallback, AvatarImage } from "../ui/avatar";
+import AuthLinks from "./auth/AuthLinks";
 
 export default async function NavLinks() {
   const session = await getServerSession(authOptions);
@@ -31,20 +32,7 @@ export default async function NavLinks() {
           </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>
-      {session === null && (
-        <NavigationMenuList>
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild>
-              <Link href="/auth/login">Login</Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild>
-              <Link href="/auth/signup">Sign Up</Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      )}
+      {session === null && <AuthLinks />}
       {session && (
         <NavigationMenuList>
           <NavigationMenuItem>
